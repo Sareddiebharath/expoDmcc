@@ -1,0 +1,16 @@
+GIT COMMANDS
+git fetch
+git checkout dev
+git pull
+git checkout -b UserStory/NewBranch
+git push
+
+---------------------------------------------------------------------------------------------------
+
+SF COMMANDS
+sf project deploy validate --manifest manifest/package.xml --test-level RunSpecifiedTests --tests DA_DealAdvisorControllerTest
+
+
+Dev Sandbox ---> Dev Branch ----> UAT Sandbox --> main --> Production
+
+
