@@ -1,5 +1,10 @@
-Pre-Deployment Steps
+--- RELEASE NOTES - 01-June-2022 ---
 
+-- PRE-DEPLOYMENT STEPS --
+
+1. Take backup.
+2. Turn off the Email Deliverability.
+3. 
 
 
 
