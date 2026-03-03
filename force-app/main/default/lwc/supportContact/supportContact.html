@@ -1,0 +1,32 @@
+<!--
+@description       : Support Contact LWC to display support contact information and business hours.
+@author            : Ramarao Batta
+@group             : 
+@last modified on  : 03-03-2026
+-->
+<template>
+    <div class="card">
+        <h2 class="title">{contactSupport}</h2>
+
+        <div class="item">
+            <lightning-icon icon-name="utility:call" size="small"></lightning-icon>
+            <div class="text">
+                <div class="label">{phoneLabel}</div>
+                <div class="value">{phone}</div>
+            </div>
+        </div>
+
+        <div class="item">
+            <lightning-icon icon-name="utility:email" size="small"></lightning-icon>
+            <div class="text">
+                <div class="label">{emailLabel}</div>
+                <div class="value">{email}</div>
+            </div>
+        </div>
+
+        <div class="hours">
+            <div class="label highlight">{businessHoursLabel}</div>
+            <div class="value">{businessHours}</div>
+        </div>
+    </div>
+</template>

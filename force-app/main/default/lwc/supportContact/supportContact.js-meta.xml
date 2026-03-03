@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+     <isExposed>true</isExposed>
+
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightningCommunity__Page</target>
+		<target>lightningCommunity__Default</target>
+    </targets>
+
+    <targetConfigs>
+        <targetConfig targets="lightning__AppPage,lightning__HomePage,lightning__RecordPage,lightningCommunity__Default">
+
+            <property
+                name="contactSupport"
+                type="String"
+                label="Contact Support Label"
+                description="Enter contact support label text"
+                required="true"/>
+
+            <property
+                name="phoneLabel"
+                type="String"
+                label="Phone Label"
+                description="Enter phone label text"
+                required="true"/>
+            <property
+                name="emailLabel"
+                type="String"
+                label="Email Label"
+                description="Enter email label text"
+                required="true"/>
+            <property
+                name="businessHoursLabel"
+                type="String"
+                label="Business Hours Label"
+                description="Enter business hours label text"
+                required="true"/>
+
+            <property
+                name="phone"
+                type="String"
+                label="Support Phone"
+                description="Enter support phone number"
+                required="true"/>
+
+            <property
+                name="email"
+                type="String"
+                label="Support Email"
+                description="Enter support email address"
+                required="true"/>
+
+            <property
+                name="businessHours"
+                type="String"
+                label="Business Hours"
+                description="Enter business hours text"
+                default="Sun - Thu: 8:00 AM - 6:00 PM"/>
+
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

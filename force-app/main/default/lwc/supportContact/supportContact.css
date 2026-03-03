@@ -1,0 +1,50 @@
+/******************************************************************************************************************************************
+ * Description : Support Contact LWC to display support contact information and business hours.
+ * Version    Date              Name                Version
+ ======================================================================================================================================== 
+ * V1.0       03-03-2026        Ramarao Batta        Initial Version
+ *****************************************************************************************************************************************/
+.card {
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    background: #ececec;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.text {
+    margin-left: 10px;
+}
+
+.label {
+    font-size: 12px;
+    color: #666;
+}
+
+.value {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.hours {
+    background: #f8f1db;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.highlight {
+    color: #c97a00;
+}
