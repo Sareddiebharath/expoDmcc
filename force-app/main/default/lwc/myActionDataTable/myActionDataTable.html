@@ -1,0 +1,49 @@
+<!--
+@ Name    :   myActionDataTable
+@ Purpose :   This is a reusable generic LWC component designed to display data in a tabular format.
+@ Version :   1.0
+@ Author  :   Bharath Reddy
+*
+  Date            |  Developer Name               |  Version      |  Changes
+======================================================================================================
+  0
+6-03-2026      |  bharath.reddy@absyz.com     |  1.0          |  Initial Version
+*
+-->
+<template>
+ <lightning-card >
+     <div class="slds-grid slds-grid_align-spread slds-p-around_small">
+            
+            <!-- Title -->
+            <h2 class="slds-text-heading_medium">
+               <strong>{tableLabel}</strong> 
+            </h2>
+
+            <!-- Button on Right -->
+            <template if:false={viewAll}>
+                <lightning-button 
+                    label="View All"
+                    onclick={handleViewAll}>
+                </lightning-button>
+            </template>
+
+        </div>
+    <div style={tableHeight}>
+        <lightning-datatable
+            key-field="Id"
+            data={data}
+            columns={columns}
+            onrowaction={handleRowAction}
+            onsort={handleSort}
+            sorted-by={sortedBy}
+            sorted-direction={sortedDirection}
+            hide-checkbox-column
+            show-row-number-column
+            enable-infinite-loading = {enableInfinite}
+            is-loading={isLoading}  
+            onloadmore={handleLoadMore}>
+        </lightning-datatable>
+    </div>
+        
+    </lightning-card>
+</template>
