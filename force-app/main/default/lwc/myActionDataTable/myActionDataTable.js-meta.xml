@@ -7,9 +7,10 @@
 	<targets>
 		<target>lightningCommunity__Page</target>
 		<target>lightningCommunity__Default</target>
+		<target>lightning__HomePage</target>
 	</targets>
 	<targetConfigs>
-        <targetConfig targets="lightningCommunity__Default">
+        <targetConfig targets="lightningCommunity__Default,lightning__HomePage">
             <property name="objectName" type="String" label="Object API Name"/>
             <property name="fieldSetName" type="String" label="Field Set Name"/>
 			<property name="tableLabel" type="String" label="Table Label"/>
