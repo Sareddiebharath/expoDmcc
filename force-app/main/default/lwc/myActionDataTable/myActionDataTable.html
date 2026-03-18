@@ -11,40 +11,47 @@
 *
 -->
 <template>
- <lightning-card >
-     <div class="slds-grid slds-grid_align-spread slds-p-around_small">
-            
-            <!-- Title -->
+    <lightning-card>
+        <div class="slds-grid slds-grid_align-spread slds-p-around_small">
+
+
             <h2 class="slds-text-heading_medium">
-               <strong>{tableLabel}</strong> 
+                <strong>{tableLabel}</strong>
             </h2>
 
-            <!-- Button on Right -->
-            <template if:false={viewAll}>
-                <lightning-button 
-                    variant="brand"
-                    label="View All"
-                    onclick={handleViewAll}>
-                </lightning-button>
+
+            <template if:true={hasData}>
+                <template if:false={isMyActionsPage}>
+                    <lightning-button variant="brand" label="View All" onclick={handleViewAll}>
+                    </lightning-button>
+                </template>
             </template>
 
         </div>
-    <div style={tableHeight}>
-        <lightning-datatable
-            key-field="Id"
-            data={data}
-            columns={columns}
-            onrowaction={handleRowAction}
-            onsort={handleSort}
-            sorted-by={sortedBy}
-            sorted-direction={sortedDirection}
-            hide-checkbox-column
-            show-row-number-column
-            enable-infinite-loading = {enableInfinite}
-            is-loading={isLoading}  
-            onloadmore={handleLoadMore}>
-        </lightning-datatable>
-    </div>
-        
+        <template if:true={isInitialLoading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isInitialLoading}>
+        <template if:true={hasData}>
+            <div style={tableHeight}>
+                <lightning-datatable key-field="Id" data={data} columns={columns} onrowaction={handleRowAction}
+                    onsort={handleSort} sorted-by={sortedBy} sorted-direction={sortedDirection} hide-checkbox-column
+                    show-row-number-column enable-infinite-loading={enableInfinite} is-loading={isLoading}
+                    onloadmore={handleLoadMore}>
+                </lightning-datatable>
+            </div>
+        </template>
+        </template>
+
+        <template if:false={hasData}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                No Actions available.
+            </div>
+
+        </template>
+
     </lightning-card>
 </template>
