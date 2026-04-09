@@ -10,19 +10,19 @@
 6-03-2026      |  bharath.reddy@absyz.com     |  1.0          |  Initial Version
 *
 -->
-<template>
-    <lightning-card>
-        <div class="slds-grid slds-grid_align-spread slds-p-around_small">
+<template >
+    <div class="slds-box slds-p-around_small">
+        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
 
-
-            <h2 class="slds-text-heading_medium">
-                <strong>{tableLabel}</strong>
+             <template if:true={isMyActionsPage}>
+            <h2 class="slds-text-heading_medium slds-p-around_small">
+                <span>{tableLabel}</span>
             </h2>
-
+            </template>
 
             <template if:true={hasData}>
-                <template if:false={isMyActionsPage}>
-                    <lightning-button variant="brand" label="View All" onclick={handleViewAll}>
+                <template if:true={isMyActionsPage}>
+                    <lightning-button variant="neutral" class="view-all-button" label="View All" onclick={handleViewAll}>
                     </lightning-button>
                 </template>
             </template>
@@ -37,21 +37,26 @@
         <template if:false={isInitialLoading}>
         <template if:true={hasData}>
             <div style={tableHeight}>
-                <lightning-datatable key-field="Id" data={data} columns={columns} onrowaction={handleRowAction}
+                 <c-custom-lightning-data-table key-field="Id" data={data} columns={columns} onrowaction={handleRowAction}
                     onsort={handleSort} sorted-by={sortedBy} sorted-direction={sortedDirection} hide-checkbox-column
-                    show-row-number-column enable-infinite-loading={enableInfinite} is-loading={isLoading}
+                    enable-infinite-loading={enableInfinite} is-loading={isLoading}
                     onloadmore={handleLoadMore}>
-                </lightning-datatable>
+                </c-custom-lightning-data-table>
             </div>
         </template>
         </template>
 
         <template if:false={hasData}>
             <div class="slds-align_absolute-center slds-p-around_large">
+                <template if:true={isRequestPage}>
+                    No Requests available.
+                </template>
+                <template if:false={isRequestPage}>
                 No Actions available.
+                </template>
             </div>
 
         </template>
 
-    </lightning-card>
+    </div>
 </template>

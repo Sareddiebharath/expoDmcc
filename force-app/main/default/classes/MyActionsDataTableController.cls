@@ -16,19 +16,102 @@ public without sharing class MyActionsDataTableController {
     }
     
     // =========================================================================
-    // getMyActions – portal My Actions list
+    // getMyWorkDataTableRecords  – portal My Actions list ad my request list
     // =========================================================================
     @AuraEnabled(cacheable=true)
-    public static DataTableResponse getMyActions(String filtervalue, String sortBy, String sortDirection, Integer rowSize, Integer offsetSize) {
+    public static DataTableResponse getMyWorkDataTableRecords (String objectName, String fieldSetName,String  sortBy, String  sortDirection,  Integer rowSize, Integer offsetSize , Boolean isRequestPage) {
         
         // Default filtervalue to 'none' (same as VF page default) if not supplied
-        if (String.isBlank(filtervalue)) { filtervalue = 'none'; }
+        // if (String.isBlank(filtervalue)) { filtervalue = 'none'; }
+        
         
         DataTableResponse response = new DataTableResponse();
-        response.columns = buildMyActionsColumns();
-        
         String strAccId = getAccountIdForUser(UserInfo.getUserId());
-        if (String.isBlank(strAccId)) { return response; }
+        if (String.isBlank(strAccId)) {
+            return response;
+        }
+        
+        if (isRequestPage) {
+            response = fetchServiceRequestData(objectName, fieldSetName,sortBy,sortDirection, rowSize, offsetSize, strAccId);
+        } else {
+            response = fetchMyActionData(sortBy,sortDirection, rowSize, offsetSize, strAccId);
+        }
+        
+        return response;
+        
+    }
+    
+    private static DataTableResponse fetchServiceRequestData(String objectName, String fieldSetName,String  sortBy, String  sortDirection, Integer rowSize, Integer offsetSize, String strAccId) {
+        
+        DataTableResponse response = new DataTableResponse();
+        // Get Object
+        Schema.SObjectType objType = Schema.getGlobalDescribe().get(objectName);
+        Schema.DescribeSObjectResult describeResult = objType.getDescribe();
+        system.debug('objType'+objType);
+        system.debug('describeResult'+describeResult);
+        
+        // Get FieldSet
+        Schema.FieldSet fieldSet = describeResult.fieldSets.getMap().get(fieldSetName);
+        system.debug('fieldSet'+fieldSet);
+        
+        List<String> fieldPaths = new List<String>();
+        
+        for (Schema.FieldSetMember f : fieldSet.getFields()) {
+            fieldPaths.add(f.getFieldPath());
+            
+            Map<String, String> col = new Map<String, String>();
+            response.columns.add(new Map<String, Object>{
+                'label'     => f.getLabel(),
+                'fieldName' => f.getFieldPath(),
+                'type'      => String.valueOf(f.getType()).toLowerCase(),
+                'sortable'  => true
+            });
+            
+        }
+        if (String.isBlank(sortBy) && !fieldPaths.isEmpty()) {
+            sortBy = fieldPaths[0];   // first fieldset column
+            sortDirection = 'DESC';
+        }
+        fieldPaths.add('finalizeAmendmentFlg__c');
+        fieldPaths.add('Record_Type_Name__c');
+        fieldPaths.add('RecordTypeId');
+        // Build SOQL
+        String query = 'SELECT Id, ' + String.join(fieldPaths, ',') + ' FROM ' + objectName + ' WHERE Customer__c = :strAccId';
+        
+        if (String.isNotBlank(sortBy)) {
+            query += ' ORDER BY ' + sortBy;
+            if (String.isNotBlank(sortDirection)) {
+                query += ' ' + sortDirection;
+            }
+        }
+        if (rowSize != null) {
+            query += ' LIMIT ' + rowSize;
+        }
+        if(offsetSize != null){
+            query += ' OFFSET ' + offsetSize;
+        }
+        
+        
+        system.debug('query'+query);
+        
+        List<SObject> records = Database.query(query);
+        
+        // Convert records to Map
+        for (SObject sob : records) {
+            response.records.add(buildRow(sob, fieldPaths));
+        }
+        response.totalCount = response.records.size();
+        
+        return response;
+        
+        
+    }
+    private static DataTableResponse fetchMyActionData(String  sortBy, String  sortDirection, Integer rowSize, Integer offsetSize, String strAccId) {
+        
+        DataTableResponse response = new DataTableResponse();
+        
+        response.columns = buildMyActionsColumns();
+        String  filtervalue = 'none';
         
         Date ThisDate = System.today();
         String SRPrefix = Service_Request__c.sObjectType.getDescribe().getKeyPrefix();
@@ -238,7 +321,7 @@ public without sharing class MyActionsDataTableController {
                             }
                             //V1.47 End
                             else {
-                                row.put('reviewUrl', CLS_ServicesController.getEditLightningURL(step.Id, step.Name, 'step', stepSR)); //V1.45
+                                //      row.put('reviewUrl', CLS_ServicesController.getEditLightningURL(step.Id, step.Name, 'step', stepSR)); //V1.45
                             }
                         } else if ((step.SR__r.RecordType.DeveloperName == 'Compliance_Approval' ||
                         step.SR__r.RecordType.DeveloperName == 'State_Security_Approval') &&
@@ -434,10 +517,10 @@ public without sharing class MyActionsDataTableController {
                     row.put('externalStatus', 'Awaiting submission.');
                     row.put('actionType', 'Audited Financials Submission');
                     //V1.43
-                    row.put('renewUrl', Label.NewLEXSwithURL + '/submit-afs?RecordType=' +
-                        Schema.SObjectType.Application_Request__c.getRecordTypeInfosByDeveloperName()
-                        .get('Apply_to_submit_audited_financial_report').getRecordTypeId() +
-                        '%26accountid=' + accList[0].Id);
+                    // row.put('renewUrl', Label.NewLEXSwithURL + '/submit-afs?RecordType=' +
+                    //     Schema.SObjectType.Application_Request__c.getRecordTypeInfosByDeveloperName()
+                    //     .get('Apply_to_submit_audited_financial_report').getRecordTypeId() +
+                    //     '%26accountid=' + accList[0].Id);
                     row.put('cancelUrl', 'not applicable');
                     row.put('actionDetail', msg);
                     row.put('dueDate', String.valueOf(FinDueDate.format()));
@@ -831,7 +914,7 @@ public without sharing class MyActionsDataTableController {
                 if (mapSubmittedSRs.containsKey('X608_KP_Clearing_Agent')) {
                     SRExists = true;
                 }
-                if (SRExists == false || System.test.isRunningTest()) {
+                /*   if (SRExists == false || System.test.isRunningTest()) {
                     String clearingAgentId = Schema.SObjectType.Application_Request__c
                         .getRecordTypeInfosByName().get('608 KP Clearing Agent').getRecordTypeId();
                     Map<String, Object> row = makeRow();
@@ -843,7 +926,7 @@ public without sharing class MyActionsDataTableController {
                     row.put('actionDetail', 'Declare Clearing Agent');
                     row.put('dueDate', 'Due Now');
                     rows.add(row);
-                }
+                } */
             }
         }
         
@@ -883,6 +966,8 @@ public without sharing class MyActionsDataTableController {
         for (Integer i = startIdx; i < endIdx; i++) {
             response.records.add(rows[i]);
         }
+        
+        
         return response;
     }
     
@@ -1098,7 +1183,7 @@ public without sharing class MyActionsDataTableController {
                        End_Date__c,
                        Problem_Code__c,
                        Service_Request__c,
-                       KP_Member__c,
+                     //  KP_Member__c,
                        Extended_Grace_Period_Date__c
                 FROM Membership_Detail__c
                 WHERE Problem_Code__c IN ('KP Membership', 'Coffee Center', 'Approved Auditor')
@@ -1453,9 +1538,10 @@ public without sharing class MyActionsDataTableController {
     // =========================================================================
     private static List<Map<String, Object>> buildMyActionsColumns() {
         return new List<Map<String, Object>>{
-            makeCol('SR Number', 'srNumber', 'button', true),
+            makeCol('SR Number', 'srNumber', 'text', true),
             makeCol('Category', 'actionType', 'text', true),
-            makeCol('Action Details', 'externalStatus', 'text', true),
+            //makeCol('Action Details', 'externalStatus', 'text', true),
+            makeCol('Action Details', 'actionDetail', 'text', true),
             makeCol('Due Date', 'dueDate', 'text', true)
         };
     }
@@ -1506,6 +1592,28 @@ public without sharing class MyActionsDataTableController {
         }
         return rows;
     }
+    
+    private static Map<String, Object> buildRow(SObject sob, List<String> fieldPaths) {
+        Map<String, Object> row = new Map<String, Object>();
+        
+        row.put('Id', sob.get('Id'));
+        
+        for (String field : fieldPaths) {
+            
+            if (field.contains('.')) {
+                List<String> parts = field.split('\\.');
+                SObject parentObj = sob.getSObject(parts[0]);
+                
+                row.put(field, parentObj != null ? parentObj.get(parts[1]) : null);
+                
+            } else {
+                row.put(field, sob.get(field));
+            }
+        }
+        
+        return row;
+    }
+    
     
     
 }

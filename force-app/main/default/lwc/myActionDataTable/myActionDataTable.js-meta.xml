@@ -17,8 +17,10 @@
 			<property name="rowSize" type="Integer" label="Number of Rows"/>
 			<property name="columnHeader" type="String" label="Column Header"/>
 			<property name="rowLabel" type="String" label="Row Label"/>
-			<property name="isMyActionsPage" type="Boolean" label="Is My Actions Page?" default="false"/>
+			<property name="isMyActionsPage" type="Boolean" label="Show View All Button?" default="false"/>
 			<property name="myActionsRedirectUrl" type="String" label="My Actions redirect URL" />
+			<property name="isRequestPage" type="Boolean" label="Is Request Page"  default="false"/>
+
 
 
         </targetConfig>

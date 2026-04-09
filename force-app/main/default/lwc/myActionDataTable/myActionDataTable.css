@@ -4,3 +4,6 @@
 } */
 
 /* @import 'c/costomerPortalBranding'; */
+:host {
+    --dxp-c-link-text-color: #707070;
+}
